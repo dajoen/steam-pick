@@ -3,9 +3,12 @@ package cli
 import (
 	"bufio"
 	"context"
+	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 
@@ -38,7 +41,10 @@ func Login(ctx context.Context) error {
 	apiKey := viper.GetString("api_key")
 	if apiKey == "" {
 		fmt.Print("Enter Steam Web API Key: ")
-		input, _ := reader.ReadString('\n')
+		input, err := reader.ReadString('\n')
+		if err != nil && !errors.Is(err, io.EOF) {
+			return fmt.Errorf("failed to read input: %w", err)
+		}
 		apiKey = strings.TrimSpace(input)
 	}
 
@@ -52,10 +58,13 @@ func Login(ctx context.Context) error {
 
 	if steamID == "" && vanity == "" {
 		fmt.Print("Enter SteamID64 or Vanity URL name: ")
-		input, _ := reader.ReadString('\n')
+		input, err := reader.ReadString('\n')
+		if err != nil && !errors.Is(err, io.EOF) {
+			return fmt.Errorf("failed to read input: %w", err)
+		}
 		input = strings.TrimSpace(input)
 
-		if len(input) == 17 && isNumeric(input) {
+		if _, err := strconv.ParseUint(input, 10, 64); err == nil && len(input) == 17 {
 			steamID = input
 		} else {
 			vanity = input
@@ -91,14 +100,9 @@ func Login(ctx context.Context) error {
 		viper.Set("vanity", vanity)
 	}
 
-	// Determine config path
-	configFile := viper.ConfigFileUsed()
-	if configFile == "" {
-		home, err := os.UserHomeDir()
-		if err != nil {
-			return err
-		}
-		configFile = filepath.Join(home, ".steam-pick.yaml")
+	configFile, err := configFilePath()
+	if err != nil {
+		return err
 	}
 
 	if err := viper.WriteConfigAs(configFile); err != nil {
@@ -109,11 +113,13 @@ func Login(ctx context.Context) error {
 	return nil
 }
 
-func isNumeric(s string) bool {
-	for _, c := range s {
-		if c < '0' || c > '9' {
-			return false
-		}
+func configFilePath() (string, error) {
+	if f := viper.ConfigFileUsed(); f != "" {
+		return f, nil
 	}
-	return true
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(home, ".steam-pick.yaml"), nil
 }
