@@ -68,6 +68,10 @@ All API clients include exponential backoff retry (up to 2 retries: 500ms, 1s, 1
 `.github/workflows/ci.yml` runs on push/PR to `main`: `go mod verify` → build → test (race) → golangci-lint.
 `.github/workflows/release.yml` triggers goreleaser on `v*` tags, producing tar.gz/zip archives for linux/darwin/windows × amd64/arm64.
 
-## Pre-commit Hooks
+## Workflow
 
-Install with `make hooks`. The hook runs golangci-lint, backlog-lint, and basic file checks before each commit.
+### Backlog-first
+Before any new work, create or update a task in `BACKLOG.md` (using [Backlog.md](https://github.com/MrLesk/Backlog.md)). Each task needs acceptance criteria and a test plan. Task files live in `backlog/tasks/` with IDs in the `SP-XXX` format.
+
+### Pre-commit Hooks
+Install with `make hooks`. The hook runs golangci-lint, backlog-lint, and basic file checks before each commit. Never use `--no-verify` — fix the underlying issue if hooks fail.

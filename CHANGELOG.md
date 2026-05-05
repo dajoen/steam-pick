@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- SP-024 Add Copilot Instructions
+- SP-023 Add pre-commit GitHub Action
+- SP-022 Fix linter issues and update pre-commit
+- SP-021 Implement offline list with sync interval
+- SP-020 Implement login command
+- SP-019 Remove internal backlog command
+- SP-018 Cache the vanity in db, and store gopass path if used
 - SP-017 Improve test coverage
 - SP-016 Encrypt cache using OpenPGP
 - SP-015 Cache vanity and api key
