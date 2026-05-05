@@ -1,10 +1,10 @@
 {
   "name": "steam-pick",
-  "image": "mcr.microsoft.com/devcontainers/go:1-1.24-bookworm",
+  "image": "mcr.microsoft.com/devcontainers/go:1-bookworm",
   "features": {
     "ghcr.io/anthropics/devcontainer-features/claude-code:1": {}
   },
-  "postCreateCommand": "go mod download && curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/master/install.sh | sh -s -- -b $(go env GOPATH)/bin latest && pip3 install --break-system-packages pre-commit && pre-commit install",
+  "postCreateCommand": "sudo apt-get update -q && sudo apt-get install -y -q pipx && go mod download && go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest && pipx install pre-commit && $HOME/.local/bin/pre-commit install",
   "customizations": {
     "vscode": {
       "extensions": ["golang.go"]
