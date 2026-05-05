@@ -6,7 +6,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 `steam-pick` is a CLI tool that recommends unplayed Steam games from your library. It integrates with the Steam Web API, SQLite persistence, optional LLM recommendations (Ollama), and GPG-encrypted filesystem caching.
 
+## Dev Environment
+
+A devcontainer is configured in `.devcontainer/devcontainer.json` (Go 1.24, golangci-lint, pre-commit, Claude Code). Open the repo in the container via VS Code's "Reopen in Container" or:
+
+```bash
+npx @devcontainers/cli up --workspace-folder .
+```
+
+The `postCreateCommand` runs automatically: downloads Go modules, installs golangci-lint, installs pre-commit and registers the hooks. No manual setup needed.
+
 ## Commands
+
+Run these inside the devcontainer:
 
 ```bash
 make all          # lint + test + build (full validation)
@@ -15,7 +27,6 @@ make test         # go test -v -race -cover ./...
 make lint         # golangci-lint run
 make clean        # remove bin/ and dist/
 make release-dry  # goreleaser snapshot (dry run)
-make hooks        # install git pre-commit hook from scripts/pre-commit
 ```
 
 Run a single test:
