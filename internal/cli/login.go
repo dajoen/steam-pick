@@ -53,7 +53,7 @@ func Login(ctx context.Context) error {
 	}
 
 	// 2. User ID
-	steamID := viper.GetString("steamid64")
+	steamID := viper.GetString("steamid")
 	vanity := viper.GetString("vanity")
 
 	if steamID == "" && vanity == "" {
@@ -95,7 +95,7 @@ func Login(ctx context.Context) error {
 
 	// 4. Save
 	viper.Set("api_key", apiKey)
-	viper.Set("steamid64", resolvedID)
+	viper.Set("steamid", resolvedID)
 	if vanity != "" {
 		viper.Set("vanity", vanity)
 	}

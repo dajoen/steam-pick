@@ -23,16 +23,13 @@ var listCmd = &cobra.Command{
 func init() {
 	rootCmd.AddCommand(listCmd)
 
-	listCmd.Flags().String("steamid64", "", "SteamID64")
-	listCmd.Flags().String("vanity", "", "Steam Vanity URL name")
-	listCmd.Flags().Bool("include-free-games", false, "Include free games")
+		listCmd.Flags().Bool("include-free-games", false, "Include free games")
 	listCmd.Flags().Int("limit", 50, "Limit output")
 	listCmd.Flags().Bool("json", false, "Output JSON")
 	listCmd.Flags().Duration("cache-ttl", 24*time.Hour, "Cache TTL")
 	listCmd.Flags().Duration("timeout", 15*time.Second, "HTTP Timeout")
 	listCmd.Flags().Duration("sync-interval", 24*time.Hour, "Time before forcing a sync")
 
-	_ = viper.BindPFlag("steamid64", listCmd.Flags().Lookup("steamid64"))
 	_ = viper.BindPFlag("vanity", listCmd.Flags().Lookup("vanity"))
 }
 
@@ -67,7 +64,7 @@ func runList(cmd *cobra.Command, args []string) {
 			os.Exit(1)
 		}
 
-		steamID := viper.GetString("steamid64")
+		steamID := viper.GetString("steamid")
 		vanity := viper.GetString("vanity")
 
 		ttl, _ := cmd.Flags().GetDuration("cache-ttl")

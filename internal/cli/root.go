@@ -41,11 +41,16 @@ func init() {
 	rootCmd.PersistentFlags().StringVar(&gopassPath, "gopass-path", "", "Gopass path to Steam API Key (e.g. steam/api-key)")
 	rootCmd.PersistentFlags().Duration("auth-cache-ttl", 30*time.Minute, "Cache TTL for Vanity URL and API Key")
 	rootCmd.PersistentFlags().String("gpg-key", "", "GPG Key ID for cache encryption")
+	// Global Steam ID / vanity flags for all commands (steamid is an alias for steamid64)
+	rootCmd.PersistentFlags().String("steamid", "", "SteamID64 (numeric) – alias for --steamid64")
+	rootCmd.PersistentFlags().String("vanity", "", "Steam Vanity URL name")
 
 	_ = viper.BindPFlag("api_key", rootCmd.PersistentFlags().Lookup("api-key"))
 	_ = viper.BindPFlag("gopass_path", rootCmd.PersistentFlags().Lookup("gopass-path"))
 	_ = viper.BindPFlag("auth_cache_ttl", rootCmd.PersistentFlags().Lookup("auth-cache-ttl"))
 	_ = viper.BindPFlag("gpg_key", rootCmd.PersistentFlags().Lookup("gpg-key"))
+	_ = viper.BindPFlag("steamid", rootCmd.PersistentFlags().Lookup("steamid"))
+	_ = viper.BindPFlag("vanity", rootCmd.PersistentFlags().Lookup("vanity"))
 }
 
 func initConfig() {
@@ -76,6 +81,11 @@ func initConfig() {
 func getAPIKey() (string, error) {
 	key := viper.GetString("api_key")
 	if key != "" {
+		// Cache the API key for future runs
+		c, _ := cache.New[string]("steam-pick")
+		if c != nil {
+			_ = c.Set("gopass_key", key)
+		}
 		return key, nil
 	}
 

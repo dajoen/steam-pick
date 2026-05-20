@@ -45,7 +45,7 @@ func TestListCommand(t *testing.T) {
 
 	// Setup Viper
 	viper.Set("api_key", "test-key")
-	viper.Set("steamid64", "76561198000000000")
+	viper.Set("steamid", "76561198000000000")
 
 	// Run command
 	// We need to reset flags or use a new command instance, but listCmd is global.

@@ -23,8 +23,6 @@ var pickCmd = &cobra.Command{
 func init() {
 	rootCmd.AddCommand(pickCmd)
 
-	pickCmd.Flags().String("steamid64", "", "SteamID64")
-	pickCmd.Flags().String("vanity", "", "Steam Vanity URL name")
 	pickCmd.Flags().Bool("include-free-games", false, "Include free games")
 	pickCmd.Flags().Int64("seed", 0, "Random seed")
 	pickCmd.Flags().Bool("turn-based-only", false, "Only pick turn-based games")
@@ -43,7 +41,7 @@ func runPick(cmd *cobra.Command, args []string) {
 		os.Exit(1)
 	}
 
-	steamID := viper.GetString("steamid64")
+	steamID := viper.GetString("steamid")
 	vanity := viper.GetString("vanity")
 
 	ttl, _ := cmd.Flags().GetDuration("cache-ttl")
