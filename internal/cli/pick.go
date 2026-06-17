@@ -11,7 +11,6 @@ import (
 	"github.com/dajoen/steam-pick/internal/logic"
 	"github.com/dajoen/steam-pick/internal/model"
 	"github.com/spf13/cobra"
-	"github.com/spf13/viper"
 )
 
 var pickCmd = &cobra.Command{
@@ -41,8 +40,8 @@ func runPick(cmd *cobra.Command, args []string) {
 		os.Exit(1)
 	}
 
-	steamID := viper.GetString("steamid")
-	vanity := viper.GetString("vanity")
+	steamID := cfg.SteamID
+	vanity := cfg.Vanity
 
 	ttl, _ := cmd.Flags().GetDuration("cache-ttl")
 	timeout, _ := cmd.Flags().GetDuration("timeout")
@@ -53,7 +52,7 @@ func runPick(cmd *cobra.Command, args []string) {
 	country, _ := cmd.Flags().GetString("country-code")
 	sleep, _ := cmd.Flags().GetDuration("sleep")
 	jsonOutput, _ := cmd.Flags().GetBool("json")
-	vanityTTL := viper.GetDuration("auth_cache_ttl")
+	vanityTTL := cfg.authCacheTTL()
 
 	client, err := NewSteamClient(apiKey, ttl, vanityTTL, timeout)
 	if err != nil {

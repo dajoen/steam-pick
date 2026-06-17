@@ -11,7 +11,6 @@ import (
 	"github.com/dajoen/steam-pick/internal/logic"
 	"github.com/dajoen/steam-pick/internal/model"
 	"github.com/spf13/cobra"
-	"github.com/spf13/viper"
 )
 
 var listCmd = &cobra.Command{
@@ -30,7 +29,7 @@ func init() {
 	listCmd.Flags().Duration("timeout", 15*time.Second, "HTTP Timeout")
 	listCmd.Flags().Duration("sync-interval", 24*time.Hour, "Time before forcing a sync")
 
-	_ = viper.BindPFlag("vanity", listCmd.Flags().Lookup("vanity"))
+
 }
 
 func runList(cmd *cobra.Command, args []string) {
@@ -64,12 +63,12 @@ func runList(cmd *cobra.Command, args []string) {
 			os.Exit(1)
 		}
 
-		steamID := viper.GetString("steamid")
-		vanity := viper.GetString("vanity")
+		steamID := cfg.SteamID
+		vanity := cfg.Vanity
 
 		ttl, _ := cmd.Flags().GetDuration("cache-ttl")
 		timeout, _ := cmd.Flags().GetDuration("timeout")
-		vanityTTL := viper.GetDuration("auth_cache_ttl")
+		vanityTTL := cfg.authCacheTTL()
 
 		client, err := NewSteamClient(apiKey, ttl, vanityTTL, timeout)
 		if err != nil {

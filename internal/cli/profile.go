@@ -135,9 +135,12 @@ var profileCmd = &cobra.Command{
 		}
 		// ---------- Optional LLM description ----------
 		if profileDescribe {
-			cfg := llm.Config{BaseURL: llmBaseURL, Model: llmModel}
+			if llmModel() == "" {
+				fmt.Fprintln(os.Stderr, "Error: llm_model not configured — set it in ~/.steam-pick.yaml or pass --llm-model")
+				os.Exit(1)
+			}
 			ctx := context.Background()
-			desc, err := generateProfileDescription(ctx, cfg, ss)
+			desc, err := generateProfileDescription(ctx, llmClient(), ss)
 			if err != nil {
 				fmt.Fprintf(os.Stderr, "Warning: LLM description failed: %v\n", err)
 			} else {
@@ -156,17 +159,15 @@ var profileCmd = &cobra.Command{
 	},
 }
 
-func generateProfileDescription(ctx context.Context, cfg llm.Config, genreScores []kv) (string, error) {
-    // Marshal genre scores to JSON for the LLM prompt
-    data, err := json.Marshal(genreScores)
-    if err != nil {
-        return "", err
-    }
-    prompt := fmt.Sprintf(`You are a friendly gaming assistant. Based on the following genre scores (JSON), produce a short paragraph (2-3 sentences) describing the player's gaming taste. Highlight the dominant genres and overall play style.
+func generateProfileDescription(ctx context.Context, client llm.Client, genreScores []kv) (string, error) {
+	data, err := json.Marshal(genreScores)
+	if err != nil {
+		return "", err
+	}
+	prompt := fmt.Sprintf(`You are a friendly gaming assistant. Based on the following genre scores (JSON), produce a short paragraph (2-3 sentences) describing the player's gaming taste. Highlight the dominant genres and overall play style.
 
 %s`, string(data))
-    client := llm.NewOllamaClient(cfg)
-    return client.Generate(ctx, prompt)
+	return client.Generate(ctx, prompt)
 }
 
 func init() {
@@ -176,5 +177,4 @@ func init() {
 	profileCmd.Flags().StringVar(&profileOutput, "output", "table", "Output format 'table' or 'json'")
 	profileCmd.Flags().IntVar(&profileTopGames, "top-games", 5, "Number of most‑played games to list")
 	profileCmd.Flags().BoolVar(&profileDescribe, "describe", false, "Generate LLM profile description")
-	profileCmd.Flags().StringVar(&llmModel, "llm-model", "gpt-oss-120b", "LLM model for description generation")
 }

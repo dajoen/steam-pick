@@ -9,7 +9,6 @@ import (
 	"strings"
 
 	"github.com/dajoen/steam-pick/internal/db"
-	"github.com/dajoen/steam-pick/internal/llm"
 	"github.com/spf13/cobra"
 )
 
@@ -112,16 +111,11 @@ var recommendCmd = &cobra.Command{
 
 		// Explain
 		if recommendExplain {
-			cfg := llm.Config{
-				BaseURL:    llmBaseURL,
-				Model:      llmModel,
-				EmbedModel: llmEmbedModel,
+			if llmModel() == "" {
+				fmt.Fprintln(os.Stderr, "Error: llm_model not configured — set it in ~/.steam-pick.yaml or pass --llm-model")
+				os.Exit(1)
 			}
-			if cfg.BaseURL == "" {
-				cfg.BaseURL = "http://localhost:11434"
-			}
-
-			client := llm.NewOllamaClient(cfg)
+			client := llmClient()
 
 			// Get top 5 genres from profile for context
 			var topGenres []string
@@ -177,7 +171,4 @@ func init() {
 	recommendCmd.Flags().IntVar(&recommendTop, "top", 10, "Number of recommendations")
 	recommendCmd.Flags().BoolVar(&recommendExplain, "explain", false, "Explain recommendations using LLM")
 	recommendCmd.Flags().StringVar(&recommendOutput, "output", "table", "Output format 'table' or 'json'")
-
-	recommendCmd.Flags().StringVar(&llmBaseURL, "llm-base-url", "http://localhost:11434", "LLM Base URL")
-	recommendCmd.Flags().StringVar(&llmModel, "llm-model", "llama3", "LLM Model")
 }

@@ -9,7 +9,6 @@ import (
 	"time"
 
 	"github.com/dajoen/steam-pick/internal/model"
-	"github.com/spf13/viper"
 )
 
 type MockSteamClient struct {
@@ -43,9 +42,8 @@ func TestListCommand(t *testing.T) {
 	r, w, _ := os.Pipe()
 	os.Stdout = w
 
-	// Setup Viper
-	viper.Set("api_key", "test-key")
-	viper.Set("steamid", "76561198000000000")
+	cfg.APIKey = "test-key"
+	cfg.SteamID = "76561198000000000"
 
 	// Run command
 	// We need to reset flags or use a new command instance, but listCmd is global.

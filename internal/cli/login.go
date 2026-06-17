@@ -7,13 +7,11 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/spf13/cobra"
-	"github.com/spf13/viper"
 )
 
 var loginCmd = &cobra.Command{
@@ -38,7 +36,7 @@ func Login(ctx context.Context) error {
 	reader := bufio.NewReader(os.Stdin)
 
 	// 1. API Key
-	apiKey := viper.GetString("api_key")
+	apiKey := cfg.APIKey
 	if apiKey == "" {
 		fmt.Print("Enter Steam Web API Key: ")
 		input, err := reader.ReadString('\n')
@@ -53,8 +51,8 @@ func Login(ctx context.Context) error {
 	}
 
 	// 2. User ID
-	steamID := viper.GetString("steamid")
-	vanity := viper.GetString("vanity")
+	steamID := cfg.SteamID
+	vanity := cfg.Vanity
 
 	if steamID == "" && vanity == "" {
 		fmt.Print("Enter SteamID64 or Vanity URL name: ")
@@ -87,39 +85,27 @@ func Login(ctx context.Context) error {
 		resolvedID = id
 	}
 
-	// Verify by fetching games (lightweight check)
 	_, err = client.GetOwnedGames(ctx, resolvedID, false)
 	if err != nil {
 		return fmt.Errorf("failed to verify credentials (could not fetch games): %w", err)
 	}
 
-	// 4. Save
-	viper.Set("api_key", apiKey)
-	viper.Set("steamid", resolvedID)
+	// 4. Save to in-memory config and persist
+	cfg.APIKey = apiKey
+	cfg.SteamID = resolvedID
 	if vanity != "" {
-		viper.Set("vanity", vanity)
+		cfg.Vanity = vanity
 	}
 
-	configFile, err := configFilePath()
+	path, err := configFilePath()
 	if err != nil {
 		return err
 	}
 
-	if err := viper.WriteConfigAs(configFile); err != nil {
-		return fmt.Errorf("failed to write config to %s: %w", configFile, err)
+	if err := writeConfig(path); err != nil {
+		return fmt.Errorf("failed to write config to %s: %w", path, err)
 	}
 
-	fmt.Printf("Login successful! Configuration saved to %s\n", configFile)
+	fmt.Printf("Login successful! Configuration saved to %s\n", path)
 	return nil
-}
-
-func configFilePath() (string, error) {
-	if f := viper.ConfigFileUsed(); f != "" {
-		return f, nil
-	}
-	home, err := os.UserHomeDir()
-	if err != nil {
-		return "", err
-	}
-	return filepath.Join(home, ".steam-pick.yaml"), nil
 }

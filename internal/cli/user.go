@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"github.com/dajoen/steam-pick/internal/cache"
-	"github.com/spf13/viper"
 )
 
 type UserCache struct {
@@ -42,9 +41,8 @@ func getSteamID(ctx context.Context, client SteamClient, steamIDFlag, vanityFlag
 	// 2. Check Cache
 	c, err := cache.New[UserCache]("steam-pick")
 	if err == nil {
-		gpgKey := viper.GetString("gpg_key")
-		if gpgKey != "" {
-			c.WithEncryption(gpgKey)
+		if cfg.GPGKey != "" {
+			c.WithEncryption(cfg.GPGKey)
 		}
 		// Use a long TTL for user preference (e.g. 30 days)
 		if cached, found, _ := c.Get("last_user", 720*time.Hour); found {
@@ -53,8 +51,8 @@ func getSteamID(ctx context.Context, client SteamClient, steamIDFlag, vanityFlag
 	}
 
 	// 3. Check Config
-	if id := viper.GetString("steamid"); id != "" {
-		return id, nil
+	if cfg.SteamID != "" {
+		return cfg.SteamID, nil
 	}
 
 	return "", fmt.Errorf("--steamid or --vanity is required (or run 'steam-pick login')")
@@ -78,9 +76,8 @@ func saveUserCache(steamID, vanity string) error {
 	if err != nil {
 		return err
 	}
-	gpgKey := viper.GetString("gpg_key")
-	if gpgKey != "" {
-		c.WithEncryption(gpgKey)
+	if cfg.GPGKey != "" {
+		c.WithEncryption(cfg.GPGKey)
 	}
 	return c.Set("last_user", UserCache{SteamID64: steamID, Vanity: vanity})
 }

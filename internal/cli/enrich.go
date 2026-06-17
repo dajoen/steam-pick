@@ -13,7 +13,6 @@ import (
 	"github.com/dajoen/steam-pick/internal/pcgw"
 	"github.com/dajoen/steam-pick/internal/steamapi"
 	"github.com/spf13/cobra"
-	"github.com/spf13/viper"
 	"golang.org/x/time/rate"
 )
 
@@ -42,8 +41,7 @@ var enrichCmd = &cobra.Command{
 			os.Exit(1)
 		}
 
-		vanityTTL := viper.GetDuration("auth_cache_ttl")
-		client, err := steamapi.NewClient(apiKey, 24*time.Hour, vanityTTL, 30*time.Second)
+		client, err := steamapi.NewClient(apiKey, 24*time.Hour, cfg.authCacheTTL(), 30*time.Second)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 			os.Exit(1)
