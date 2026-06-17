@@ -30,16 +30,36 @@ go install github.com/dajoen/steam-pick/cmd/steam-pick@latest
 
 ### Configuration
 
-You can provide the API key via:
-- Flag `--api-key`
-- Environment variable `STEAM_API_KEY`
-- Gopass path via `--gopass-path` (e.g. `steam/api-key`)
-- Config file `$HOME/.steam-pick.yaml`
+All settings can be placed in `~/.steam-pick.yaml`. Copy `.steam-pick.yaml.example` from the repo as a starting point.
+
+```yaml
+# ~/.steam-pick.yaml
+
+# Steam credentials (required)
+api_key: "your-steam-api-key"
+vanity: "your-vanity-url"        # or steamid: "76561198XXXXXXXXX"
+
+# LLM (optional — needed for --explain and --describe)
+llm_backend: "ollama"        # "ollama" (default) or "openai"
+llm_base_url: ""             # leave empty for per-backend default
+llm_api_key: ""              # required for openai backend
+llm_model: ""                # e.g. "llama3.2" or "gpt-4o"
+llm_embed_model: ""          # e.g. "nomic-embed-text"
+
+# Cache
+auth_cache_ttl: 30m
+gpg_key: ""                      # GPG key ID for encrypted cache
+```
+
+Alternatively, use flags or environment variables (prefix `STEAM_`):
 
 ```bash
 export STEAM_API_KEY="your-api-key"
-export STEAM_STEAMID64="your-steam-id" # Optional default
+export STEAM_VANITY="your-vanity-url"
+export STEAM_LLM_MODEL="llama3.2"
 ```
+
+Priority order: CLI flags > env vars > gopass > config file.
 
 ### Commands
 
@@ -99,10 +119,11 @@ steam-pick recommend --top 5 --explain
 ```
 
 ### Local LLM Setup
-To use LLM features (explanation), you need a local LLM running (e.g. Ollama).
+To use LLM features (`--explain`, `--describe`), set `llm_model` in `~/.steam-pick.yaml` and run Ollama locally.
 ```bash
-ollama run llama3
-steam-pick llm check --model llama3
+ollama pull llama3.2
+steam-pick llm check        # uses llm_model from config
+steam-pick llm check --llm-model llama3.2  # or override per run
 ```
 
 ## Troubleshooting

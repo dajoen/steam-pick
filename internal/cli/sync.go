@@ -10,14 +10,11 @@ import (
 	"github.com/dajoen/steam-pick/internal/model"
 	"github.com/dajoen/steam-pick/internal/steamapi"
 	"github.com/spf13/cobra"
-	"github.com/spf13/viper"
 )
 
-var (
-	syncSteamID           string
-	syncVanity            string
+	var (
 	syncIncludeFreeToPlay bool
-)
+	)
 
 var syncCmd = &cobra.Command{
 	Use:   "sync",
@@ -29,14 +26,14 @@ var syncCmd = &cobra.Command{
 			os.Exit(1)
 		}
 
-		vanityTTL := viper.GetDuration("auth_cache_ttl")
-		client, err := steamapi.NewClient(apiKey, 24*time.Hour, vanityTTL, 30*time.Second)
+		client, err := steamapi.NewClient(apiKey, 24*time.Hour, cfg.authCacheTTL(), 30*time.Second)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 			os.Exit(1)
 		}
 
-		syncSteamID, err = getSteamID(context.Background(), client, syncSteamID, syncVanity)
+		// Resolve SteamID using global flags (via Viper)
+		steamID, err := getSteamID(context.Background(), client, cfg.SteamID, cfg.Vanity)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 			os.Exit(1)
@@ -49,8 +46,8 @@ var syncCmd = &cobra.Command{
 		}
 		defer func() { _ = database.Close() }()
 
-		fmt.Printf("Fetching games for SteamID: %s\n", syncSteamID)
-		games, err := client.GetOwnedGames(context.Background(), syncSteamID, syncIncludeFreeToPlay)
+	fmt.Printf("Fetching games for SteamID: %s\n", steamID)
+	games, err := client.GetOwnedGames(context.Background(), steamID, syncIncludeFreeToPlay)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "Error fetching games: %v\n", err)
 			os.Exit(1)
@@ -103,7 +100,5 @@ var syncCmd = &cobra.Command{
 
 func init() {
 	rootCmd.AddCommand(syncCmd)
-	syncCmd.Flags().StringVar(&syncSteamID, "steamid", "", "SteamID64")
-	syncCmd.Flags().StringVar(&syncVanity, "vanity", "", "Steam Vanity URL name")
 	syncCmd.Flags().BoolVar(&syncIncludeFreeToPlay, "include-free-to-play", false, "Include free-to-play games")
 }

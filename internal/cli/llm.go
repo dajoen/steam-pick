@@ -9,12 +9,6 @@ import (
 	"github.com/spf13/cobra"
 )
 
-var (
-	llmBaseURL    string
-	llmModel      string
-	llmEmbedModel string
-)
-
 var llmCmd = &cobra.Command{
 	Use:   "llm",
 	Short: "Manage LLM integration",
@@ -24,22 +18,18 @@ var llmCheckCmd = &cobra.Command{
 	Use:   "check",
 	Short: "Check LLM connection",
 	Run: func(cmd *cobra.Command, args []string) {
-		cfg := llm.Config{
-			BaseURL:    llmBaseURL,
-			Model:      llmModel,
-			EmbedModel: llmEmbedModel,
-		}
-		client := llm.NewOllamaClient(cfg)
+		client := llmClient()
+		model := llmModel()
 
-		fmt.Printf("Checking connection to %s...\n", llmBaseURL)
+		fmt.Printf("Checking LLM connection (%s)...\n", cfg.llmBackend())
 		if err := client.Check(context.Background()); err != nil {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 			os.Exit(1)
 		}
 		fmt.Println("Connection successful.")
 
-		if llmModel != "" {
-			fmt.Printf("Checking generation with model %s...\n", llmModel)
+		if model != "" {
+			fmt.Printf("Checking generation with model %s...\n", model)
 			res, err := client.Generate(context.Background(), "Hello")
 			if err != nil {
 				fmt.Fprintf(os.Stderr, "Error: %v\n", err)
@@ -50,11 +40,21 @@ var llmCheckCmd = &cobra.Command{
 	},
 }
 
+func llmClient() llm.Client {
+	return llm.NewClient(llm.Config{
+		Backend:    cfg.llmBackend(),
+		BaseURL:    cfg.LLMBaseURL,
+		APIKey:     cfg.LLMAPIKey,
+		Model:      cfg.LLMModel,
+		EmbedModel: cfg.LLMEmbedModel,
+	})
+}
+
+func llmModel() string {
+	return cfg.LLMModel
+}
+
 func init() {
 	rootCmd.AddCommand(llmCmd)
 	llmCmd.AddCommand(llmCheckCmd)
-
-	llmCheckCmd.Flags().StringVar(&llmBaseURL, "base-url", "http://localhost:11434", "LLM Base URL")
-	llmCheckCmd.Flags().StringVar(&llmModel, "model", "", "Model name for generation check")
-	llmCheckCmd.Flags().StringVar(&llmEmbedModel, "embed-model", "", "Model name for embedding check")
 }

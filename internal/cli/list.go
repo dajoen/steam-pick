@@ -11,7 +11,6 @@ import (
 	"github.com/dajoen/steam-pick/internal/logic"
 	"github.com/dajoen/steam-pick/internal/model"
 	"github.com/spf13/cobra"
-	"github.com/spf13/viper"
 )
 
 var listCmd = &cobra.Command{
@@ -23,17 +22,14 @@ var listCmd = &cobra.Command{
 func init() {
 	rootCmd.AddCommand(listCmd)
 
-	listCmd.Flags().String("steamid64", "", "SteamID64")
-	listCmd.Flags().String("vanity", "", "Steam Vanity URL name")
-	listCmd.Flags().Bool("include-free-games", false, "Include free games")
+		listCmd.Flags().Bool("include-free-games", false, "Include free games")
 	listCmd.Flags().Int("limit", 50, "Limit output")
 	listCmd.Flags().Bool("json", false, "Output JSON")
 	listCmd.Flags().Duration("cache-ttl", 24*time.Hour, "Cache TTL")
 	listCmd.Flags().Duration("timeout", 15*time.Second, "HTTP Timeout")
 	listCmd.Flags().Duration("sync-interval", 24*time.Hour, "Time before forcing a sync")
 
-	_ = viper.BindPFlag("steamid64", listCmd.Flags().Lookup("steamid64"))
-	_ = viper.BindPFlag("vanity", listCmd.Flags().Lookup("vanity"))
+
 }
 
 func runList(cmd *cobra.Command, args []string) {
@@ -67,12 +63,12 @@ func runList(cmd *cobra.Command, args []string) {
 			os.Exit(1)
 		}
 
-		steamID := viper.GetString("steamid64")
-		vanity := viper.GetString("vanity")
+		steamID := cfg.SteamID
+		vanity := cfg.Vanity
 
 		ttl, _ := cmd.Flags().GetDuration("cache-ttl")
 		timeout, _ := cmd.Flags().GetDuration("timeout")
-		vanityTTL := viper.GetDuration("auth_cache_ttl")
+		vanityTTL := cfg.authCacheTTL()
 
 		client, err := NewSteamClient(apiKey, ttl, vanityTTL, timeout)
 		if err != nil {
