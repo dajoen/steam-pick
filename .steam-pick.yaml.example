@@ -1,0 +1,20 @@
+# ~/.steam-pick.yaml — copy to $HOME and fill in your values
+
+# Steam credentials (required — pick one identity method)
+api_key: "your-steam-api-key"
+vanity: "your-vanity-url"        # Steam profile name from URL
+# steamid: "76561198XXXXXXXXX"   # alternative: numeric SteamID64
+
+# Gopass path to API key (alternative to api_key)
+# gopass_path: "steam/api-key"
+
+# LLM — needed for `recommend --explain` and `profile --describe`
+llm_backend: "ollama"             # "ollama" (default) or "openai"
+llm_base_url: ""                  # leave empty to use per-backend default
+llm_api_key: ""                   # required for openai backend
+llm_model: ""                     # e.g. "llama3.2" or "gpt-4o" — leave empty to disable LLM features
+llm_embed_model: ""               # e.g. "nomic-embed-text" or "text-embedding-3-small"
+
+# Cache
+auth_cache_ttl: 30m     # how long to cache API key / vanity lookups
+gpg_key: ""             # GPG key ID for encrypted cache (leave empty to disable)
