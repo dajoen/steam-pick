@@ -1,6 +1,9 @@
 package db
 
-import "fmt"
+import (
+	"fmt"
+	"os"
+)
 
 type migration struct {
 	version int
@@ -85,7 +88,7 @@ func (d *DB) migrate() error {
 
 	for _, m := range migrations {
 		if m.version > currentVersion {
-			fmt.Printf("Applying migration %d...\n", m.version)
+			fmt.Fprintf(os.Stderr, "Applying migration %d...\n", m.version)
 			if _, err := d.Exec(m.up); err != nil {
 				return fmt.Errorf("migration %d failed: %w", m.version, err)
 			}
