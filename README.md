@@ -113,6 +113,17 @@ steam-pick llm check --model llama3
 
 ## Development
 
+### Go toolchain
+
+This project pins its Go and golangci-lint versions in `mise.toml`. With [mise](https://mise.jdx.dev/) installed:
+
+```bash
+mise install    # installs go and golangci-lint at the pinned versions
+eval "$(mise activate bash)"  # or add to your shell rc
+```
+
+`make build`/`test`/`lint` then use the same toolchain versions as CI.
+
 ### Build
 
 ```bash
@@ -137,13 +148,6 @@ make test
 
 ```bash
 make lint
-```
-
-### CI Integration
-
-It is recommended to run the backlog linter in CI:
-```bash
-steam-pick backlog lint --fail-on error
 ```
 
 ### Project Management
