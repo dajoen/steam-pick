@@ -86,3 +86,9 @@ Before any new work, create or update a task in `BACKLOG.md` (using [Backlog.md]
 
 ### Pre-commit Hooks
 Install with `make hooks`. The hook runs golangci-lint, backlog-lint, and basic file checks before each commit. Never use `--no-verify` — fix the underlying issue if hooks fail.
+
+## Agent skills
+
+### Issue tracker
+
+Backlog.md, local markdown — tasks are `backlog/tasks/task-SP-<NNN> - <Title>.md`, indexed in `BACKLOG.md`. See `docs/agents/issue-tracker.md`.
