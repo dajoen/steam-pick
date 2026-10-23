@@ -73,7 +73,11 @@ func initConfig() {
 	}
 }
 
-func getAPIKey() (string, error) {
+// resolveStoredAPIKey looks up the API key from the --api-key flag/env var,
+// the auth cache, or gopass (in that order), without falling back to the
+// interactive login flow. Returns "" with a nil error if none of those
+// sources have a key.
+func resolveStoredAPIKey() (string, error) {
 	key := viper.GetString("api_key")
 	if key != "" {
 		return key, nil
@@ -93,26 +97,38 @@ func getAPIKey() (string, error) {
 	}
 
 	path := viper.GetString("gopass_path")
-	if path != "" {
-		// Check if gopass is installed
-		if _, err := exec.LookPath("gopass"); err != nil {
-			return "", fmt.Errorf("gopass not found in PATH")
-		}
+	if path == "" {
+		return "", nil
+	}
 
-		cmd := exec.Command("gopass", "show", "-o", path)
-		cmd.Stdin = os.Stdin
-		cmd.Stderr = os.Stderr
-		out, err := cmd.Output()
-		if err != nil {
-			return "", fmt.Errorf("failed to get key from gopass: %w", err)
-		}
-		key := strings.TrimSpace(string(out))
+	// Check if gopass is installed
+	if _, err := exec.LookPath("gopass"); err != nil {
+		return "", fmt.Errorf("gopass not found in PATH")
+	}
 
-		// Save to cache
-		if c != nil {
-			_ = c.Set("gopass_key", key)
-		}
+	cmd := exec.Command("gopass", "show", "-o", path)
+	cmd.Stdin = os.Stdin
+	cmd.Stderr = os.Stderr
+	out, err := cmd.Output()
+	if err != nil {
+		return "", fmt.Errorf("failed to get key from gopass: %w", err)
+	}
+	key = strings.TrimSpace(string(out))
 
+	// Save to cache
+	if c != nil {
+		_ = c.Set("gopass_key", key)
+	}
+
+	return key, nil
+}
+
+func getAPIKey() (string, error) {
+	key, err := resolveStoredAPIKey()
+	if err != nil {
+		return "", err
+	}
+	if key != "" {
 		return key, nil
 	}
 

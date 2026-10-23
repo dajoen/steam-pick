@@ -38,7 +38,10 @@ func Login(ctx context.Context) error {
 	reader := bufio.NewReader(os.Stdin)
 
 	// 1. API Key
-	apiKey := viper.GetString("api_key")
+	apiKey, err := resolveStoredAPIKey()
+	if err != nil {
+		return err
+	}
 	if apiKey == "" {
 		fmt.Print("Enter Steam Web API Key: ")
 		input, err := reader.ReadString('\n')
