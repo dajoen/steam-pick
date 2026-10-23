@@ -12,6 +12,10 @@ GO := $(call resolve,go)
 GOLANGCI_LINT := $(call resolve,golangci-lint)
 PRECOMMIT := $(call resolve,pre-commit)
 
+# Silence harmless -Wdiscarded-qualifiers warnings from the vendored SQLite C
+# amalgamation inside mattn/go-sqlite3; they're not our code and not a bug.
+export CGO_CFLAGS := -Wno-discarded-qualifiers
+
 all: lint test build
 
 build:
