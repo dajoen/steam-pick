@@ -3,24 +3,33 @@
 BINARY_NAME=steam-pick
 BUILD_DIR=bin
 
+# Use mise's pinned versions when a tool isn't already on PATH (e.g. a plain
+# shell that hasn't run `mise activate`). Falls back to the plain command
+# when mise isn't installed, which is the case in the devcontainer.
+resolve = $(if $(shell command -v $(1) 2>/dev/null),$(1),$(if $(shell command -v mise 2>/dev/null),mise exec -- $(1),$(1)))
+
+GO := $(call resolve,go)
+GOLANGCI_LINT := $(call resolve,golangci-lint)
+PRECOMMIT := $(call resolve,pre-commit)
+
 all: lint test build
 
 build:
 	mkdir -p $(BUILD_DIR)
-	go build -ldflags="-X 'github.com/dajoen/steam-pick/internal/version.Version=$$(git describe --tags --always --dirty)' -X 'github.com/dajoen/steam-pick/internal/version.Commit=$$(git rev-parse HEAD)' -X 'github.com/dajoen/steam-pick/internal/version.Date=$$(date -u +%Y-%m-%dT%H:%M:%SZ)'" -o $(BUILD_DIR)/$(BINARY_NAME) ./cmd/steam-pick
+	$(GO) build -ldflags="-X 'github.com/dajoen/steam-pick/internal/version.Version=$$(git describe --tags --always --dirty)' -X 'github.com/dajoen/steam-pick/internal/version.Commit=$$(git rev-parse HEAD)' -X 'github.com/dajoen/steam-pick/internal/version.Date=$$(date -u +%Y-%m-%dT%H:%M:%SZ)'" -o $(BUILD_DIR)/$(BINARY_NAME) ./cmd/steam-pick
 
 test:
-	go test -v -race -cover ./...
+	$(GO) test -v -race -cover ./...
 
 lint:
-	golangci-lint run
+	$(GOLANGCI_LINT) run
 
 clean:
 	rm -rf $(BUILD_DIR)
 	rm -rf dist
 
 hooks:
-	pre-commit install
+	$(PRECOMMIT) install
 
 run: build
 	./$(BUILD_DIR)/$(BINARY_NAME)
